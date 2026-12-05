@@ -12,8 +12,8 @@ let previewAspect=9/16; // Portrait fallback until the camera reports its actual
 const settingsKey='cardslinger.capture.settings.v1';
 const APP_VERSION='1.14.0';
 const EXTERNAL_LINKS={
-  kofi:'', // Add your Ko-fi URL here before publishing.
-  store:'' // Add your TCG store URL here before publishing.
+  kofi:'https://ko-fi.com/jernitcg', // Add your Ko-fi URL here before publishing.
+  store:'https://www.tcgplayer.com/sellers/Jerni-TCG/b588dfe3' // Add your TCG store URL here before publishing.
 };
 const settingIds=['startingZoom','autoZoom','zoomReduction','zoomInterval','threshold','settle','pixel','sound','first','resolution','volume','batchLimit','captureMode','focusMode','focusDistance','jpegQuality','cropEnabled'];
 function saveSettings(){clearTimeout(saveTimer);saveTimer=null;try{const data={};for(const id of settingIds){const el=$(id);data[id]=el.type==='checkbox'?el.checked:el.value}data.previewAspect=previewAspect;data.cropRegion={...cropRegion};data.cameraDevice=selectedCamera;data.focusDistance=$('focusDistance').dataset.saved??data.focusDistance;localStorage.setItem(settingsKey,JSON.stringify(data));storageFailed=false}catch(e){storageFailed=true}}
