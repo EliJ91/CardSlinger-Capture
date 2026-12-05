@@ -10,7 +10,7 @@ let photoCapture=null,photoOptions={},stillBusy=false,selectedCamera="",focusTra
 let cropRegion={x:.1,y:.1,w:.8,h:.8},cropDraft=null,cropEditing=false,cropDrag=null;
 let previewAspect=9/16; // Portrait fallback until the camera reports its actual dimensions.
 const settingsKey='cardslinger.capture.settings.v1';
-const APP_VERSION='1.14.1';
+const APP_VERSION='1.14.3';
 
 const settingIds=['startingZoom','autoZoom','zoomReduction','zoomInterval','threshold','settle','pixel','sound','first','resolution','volume','batchLimit','captureMode','focusMode','focusDistance','jpegQuality','cropEnabled'];
 function saveSettings(){clearTimeout(saveTimer);saveTimer=null;try{const data={};for(const id of settingIds){const el=$(id);data[id]=el.type==='checkbox'?el.checked:el.value}data.previewAspect=previewAspect;data.cropRegion={...cropRegion};data.cameraDevice=selectedCamera;data.focusDistance=$('focusDistance').dataset.saved??data.focusDistance;localStorage.setItem(settingsKey,JSON.stringify(data));storageFailed=false}catch(e){storageFailed=true}}
@@ -64,6 +64,19 @@ viewfinder.addEventListener('touchstart',e=>{if(!cropEditing&&e.touches.length>=
 viewfinder.addEventListener('touchmove',e=>{if(!cropEditing&&e.touches.length>=2&&pinch){e.preventDefault();const distance=touchDistance(e.touches);if(distance>0)applyManualZoom(pinch.zoom*distance/pinch.distance)}},{passive:false});
 function endPinch(e){if(e.touches.length<2)pinch=null;if(touchingPreview&&e.touches.length===0){touchingPreview=false;suppressUntil=performance.now()+250;resetDetection();if(running)setStatus('Waiting for next card')}}
 viewfinder.addEventListener('touchend',endPinch);viewfinder.addEventListener('touchcancel',endPinch);
+// Desktop wheel zoom: only the live main preview, not settings or crop editing.
+// Normalize wheel units so a typical mouse notch changes zoom by about 10 percentage points.
+viewfinder.addEventListener('wheel',e=>{
+  if(!stream||cropEditing||scanBlocked()||touchingPreview||e.ctrlKey||e.metaKey||!Number.isFinite(e.deltaY)||e.deltaY===0)return;
+  e.preventDefault();
+  const unit=e.deltaMode===1?16:e.deltaMode===2?100:1;
+  const delta=clamp(e.deltaY*unit,-300,300);
+  const nextZoom=clamp(zoom-delta/10,100,500);
+  if(nextZoom===zoom)return;
+  applyManualZoom(nextZoom);
+  resetDetection();
+  suppressUntil=performance.now()+250;
+},{passive:false});
 for(const key of ['threshold','settle','pixel','volume','jpegQuality']) {$(key+'Out').value=$(key).value;$(key).oninput=()=>{$(key+'Out').value=$(key).value;scheduleSettingsSave()};}
 function batchLimit(){const x=Number($('batchLimit').value);return Number.isFinite(x)?clamp(Math.floor(x),0,65535):0}
 function batchTotal(){return files.length+pending}
