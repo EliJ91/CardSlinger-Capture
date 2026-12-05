@@ -10,6 +10,11 @@ let photoCapture=null,photoOptions={},stillBusy=false,selectedCamera="",focusTra
 let cropRegion={x:.1,y:.1,w:.8,h:.8},cropDraft=null,cropEditing=false,cropDrag=null;
 let previewAspect=9/16; // Portrait fallback until the camera reports its actual dimensions.
 const settingsKey='cardslinger.capture.settings.v1';
+const APP_VERSION='1.14.0';
+const EXTERNAL_LINKS={
+  kofi:'', // Add your Ko-fi URL here before publishing.
+  store:'' // Add your TCG store URL here before publishing.
+};
 const settingIds=['startingZoom','autoZoom','zoomReduction','zoomInterval','threshold','settle','pixel','sound','first','resolution','volume','batchLimit','captureMode','focusMode','focusDistance','jpegQuality','cropEnabled'];
 function saveSettings(){clearTimeout(saveTimer);saveTimer=null;try{const data={};for(const id of settingIds){const el=$(id);data[id]=el.type==='checkbox'?el.checked:el.value}data.previewAspect=previewAspect;data.cropRegion={...cropRegion};data.cameraDevice=selectedCamera;data.focusDistance=$('focusDistance').dataset.saved??data.focusDistance;localStorage.setItem(settingsKey,JSON.stringify(data));storageFailed=false}catch(e){storageFailed=true}}
 function scheduleSettingsSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveSettings,250)}
@@ -181,6 +186,18 @@ transfer.addEventListener('close',()=>{prepared=null;transferBusy=false;transfer
 setAction('enable','Enable camera','cameraOff',false);setAction('start','Start auto scan','play',false);refresh();
 window.addEventListener('beforeunload',e=>{saveSettings();if(files.length||pending){e.preventDefault();e.returnValue=''}});
 
+function openExternalLink(kind){
+  stopForNavigation();
+  const url=EXTERNAL_LINKS[kind];
+  if(!url){
+    alert(kind==='kofi'?'Add your Ko-fi URL in app.js to activate this button.':'Add your TCG store URL in app.js to activate this button.');
+    return;
+  }
+  try{const popup=window.open(url,'_blank','noopener,noreferrer');if(!popup)window.location.href=url;}catch{window.location.href=url;}
+}
+$('supportKofi').addEventListener('click',()=>openExternalLink('kofi'));
+$('openStorefront').addEventListener('click',()=>openExternalLink('store'));
+
 // Settings presentation only: values and persistence still use the original controls.
 function refreshSettingsOverview(){
   const auto=$('autoZoom').checked;
@@ -207,7 +224,7 @@ refreshSettingsOverview();
 
 // CardSlinger anonymous feedback. No card images, user IDs or camera metadata are sent.
 const FEEDBACK_ENDPOINT='https://script.google.com/macros/s/AKfycbyVAmt1JT63C64KRMb3uD27rMpnIUTgV61rdS96iTra7vTHHvkeFGKr1NSZwVay7eko/exec';
-const FEEDBACK_VERSION='1.13.1';
+const FEEDBACK_VERSION=APP_VERSION;
 const feedbackDialog=$('feedbackDialog'), feedbackForm=$('feedbackForm');
 let feedbackBusy=false, feedbackLastSent=0, feedbackAttempt=null;
 const nativeAndroid=()=>{try{return window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.getPlatform?.()==='android'}catch{return false}};
