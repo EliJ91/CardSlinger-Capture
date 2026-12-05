@@ -207,7 +207,7 @@ refreshSettingsOverview();
 
 // CardSlinger anonymous feedback. No card images, user IDs or camera metadata are sent.
 const FEEDBACK_ENDPOINT='https://script.google.com/macros/s/AKfycbyVAmt1JT63C64KRMb3uD27rMpnIUTgV61rdS96iTra7vTHHvkeFGKr1NSZwVay7eko/exec';
-const FEEDBACK_VERSION='1.13.0';
+const FEEDBACK_VERSION='1.13.1';
 const feedbackDialog=$('feedbackDialog'), feedbackForm=$('feedbackForm');
 let feedbackBusy=false, feedbackLastSent=0, feedbackAttempt=null;
 const nativeAndroid=()=>{try{return window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.getPlatform?.()==='android'}catch{return false}};
