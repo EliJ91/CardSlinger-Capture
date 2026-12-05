@@ -1,7 +1,7 @@
-// CardSlinger Capture v1.15.0
-const CACHE = 'cardslinger-capture-v1.15.0';
+// CardSlinger Capture v1.15.1
+const CACHE = 'cardslinger-capture-v1.15.1';
 const SHELL = new URL('./index.html', self.registration.scope).href;
-const ASSETS = ['./app.css','./app.js','./install.js','./index.html','./manifest.webmanifest','./favicon.svg','./favicon.ico','./icon-32.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./jerni-tcg-logo.webp'];
+const ASSETS = ['./app.css?v=1.15.1','./app.js?v=1.15.1','./install.js?v=1.15.1','./index.html','./manifest.webmanifest','./favicon.svg','./favicon.ico','./icon-32.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./jerni-tcg-logo.webp'];
 const ASSET_URLS = new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install', event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate', event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('cardslinger-capture-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
@@ -11,8 +11,9 @@ self.addEventListener('fetch', event=>{
  if(request.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
  const path=url.href.split(/[?#]/)[0];
  const isAppNavigation=request.mode==='navigate'&&(path===self.registration.scope||path===SHELL);
- if(!isAppNavigation&&!ASSET_URLS.has(path))return;
- event.respondWith((async()=>{const cache=await caches.open(CACHE);const key=isAppNavigation?SHELL:path;
+ const assetKey= url.href.split('#')[0];
+ if(!isAppNavigation&&!ASSET_URLS.has(assetKey))return;
+ event.respondWith((async()=>{const cache=await caches.open(CACHE);const key=isAppNavigation?SHELL:assetKey;
   try{const response=await fetch(request,{cache:'no-cache'});if(response.ok){try{await cache.put(key,response.clone());}catch(err){console.warn('Cache update failed',err);}return response;}
    if(response.status<500)return response;
   }catch(err){}
