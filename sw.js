@@ -1,5 +1,5 @@
-// CardSlinger Capture v1.14.0
-const CACHE = 'cardslinger-capture-v1.14.0';
+// CardSlinger Capture v1.14.1
+const CACHE = 'cardslinger-capture-v1.14.1';
 const SHELL = new URL('./index.html', self.registration.scope).href;
 const ASSETS = ['./app.css','./app.js','./install.js','./index.html','./manifest.webmanifest','./favicon.svg','./favicon.ico','./icon-32.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./jerni-tcg-logo.webp'];
 const ASSET_URLS = new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));

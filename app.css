@@ -109,3 +109,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 /* Hide scrollbar chrome globally; keep touch, wheel and keyboard scrolling intact. */
 html, body, * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
 *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+/* Main scanner: fit to the available viewport; dialogs retain their own scrolling. */
+html{height:100%;}
+body{height:100vh;height:100dvh;min-height:0;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto;}
+#scanScreen{height:100%;min-height:310px;display:flex;flex-direction:column;gap:7px;min-width:0;}
+#scanScreen>.header,#scanScreen>.capture-actions,#scanScreen>.batch-actions,#scanScreen>.brand-footer,#scanScreen>#captureAlert{flex:0 0 auto;margin:0;min-width:0;}
+#scanScreen>#cameraArea{flex:1 1 0;min-height:0;width:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#scanScreen #viewfinder{flex:none;max-width:100%;}
+#scanScreen #meter{flex:none;margin-top:5px;max-width:100%;}
+#scanScreen .capture-actions .action-button{min-height:55px;padding:6px 4px;gap:4px;}
+#scanScreen .capture-actions .action-button svg{width:23px;height:23px;}
+#scanScreen .batch-actions .action-button{min-height:44px;padding:6px;}
+#scanScreen #captureAlert{padding:6px 9px;font-size:12px;max-height:64px;overflow:auto;}
+#scanScreen .brand-footer{padding:7px 8px 8px;border-radius:14px;box-shadow:none;}
+#scanScreen .brand-footer-copy{margin:0 0 6px;text-align:center;}
+#scanScreen .brand-footer-copy strong{font-size:12px;font-weight:600;color:var(--muted);}
+#scanScreen .brand-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+#scanScreen .promo-card{display:flex;align-items:center;justify-content:center;height:48px;min-width:0;padding:4px 8px;border-radius:10px;box-shadow:none;text-decoration:none;}
+#scanScreen .promo-card img,#scanScreen .kofi-mark{display:block;max-width:100%;height:100%;width:auto;object-fit:contain;}
+#scanScreen .store-card img{height:100%;width:100%;object-fit:contain;}
+@media(max-height:560px){#scanScreen{gap:5px;}#scanScreen .brand-footer{padding:5px 7px;}#scanScreen .brand-footer-copy{margin-bottom:3px;}#scanScreen .promo-card{height:44px;}#scanScreen .capture-actions .action-button{min-height:48px;gap:2px;}#scanScreen .capture-actions .action-button svg{width:20px;height:20px;}#scanScreen #cameraPlaceholder{gap:3px;}#scanScreen .welcome-icon{width:38px;height:38px;margin:0;}#scanScreen .welcome-icon svg{width:27px;height:27px;}}
+@media(orientation:landscape) and (max-height:560px) and (min-width:540px){#scanScreen{min-height:225px;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px 10px;}#scanScreen>.header{grid-column:2;grid-row:1;}#scanScreen>#cameraArea{grid-column:1;grid-row:1/5;height:100%;}#scanScreen>.capture-actions{grid-column:2;grid-row:2;}#scanScreen>.batch-actions{grid-column:2;grid-row:3;align-self:start;}#scanScreen>.brand-footer{grid-column:2;grid-row:4;}#scanScreen>#captureAlert:not([hidden]){position:absolute;z-index:5;top:8px;left:8px;max-width:40%;}}

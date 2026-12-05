@@ -10,11 +10,8 @@ let photoCapture=null,photoOptions={},stillBusy=false,selectedCamera="",focusTra
 let cropRegion={x:.1,y:.1,w:.8,h:.8},cropDraft=null,cropEditing=false,cropDrag=null;
 let previewAspect=9/16; // Portrait fallback until the camera reports its actual dimensions.
 const settingsKey='cardslinger.capture.settings.v1';
-const APP_VERSION='1.14.0';
-const EXTERNAL_LINKS={
-  kofi:'https://ko-fi.com/jernitcg', // Add your Ko-fi URL here before publishing.
-  store:'https://www.tcgplayer.com/sellers/Jerni-TCG/b588dfe3' // Add your TCG store URL here before publishing.
-};
+const APP_VERSION='1.14.1';
+
 const settingIds=['startingZoom','autoZoom','zoomReduction','zoomInterval','threshold','settle','pixel','sound','first','resolution','volume','batchLimit','captureMode','focusMode','focusDistance','jpegQuality','cropEnabled'];
 function saveSettings(){clearTimeout(saveTimer);saveTimer=null;try{const data={};for(const id of settingIds){const el=$(id);data[id]=el.type==='checkbox'?el.checked:el.value}data.previewAspect=previewAspect;data.cropRegion={...cropRegion};data.cameraDevice=selectedCamera;data.focusDistance=$('focusDistance').dataset.saved??data.focusDistance;localStorage.setItem(settingsKey,JSON.stringify(data));storageFailed=false}catch(e){storageFailed=true}}
 function scheduleSettingsSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveSettings,250)}
@@ -43,7 +40,9 @@ $('autoZoom').onchange=()=>{zoomCount=0;refreshZoom()};
 $('zoomReduction').onchange=()=>{$('zoomReduction').value=zoomReduction();zoomCount=0;refreshZoom()};
 $('zoomInterval').onchange=()=>{$('zoomInterval').value=zoomInterval();zoomCount=0;refreshZoom()};
 function afterCaptureZoom(){if(!$('autoZoom').checked||zoom<=100)return;zoomCount++;if(zoomCount>=zoomInterval()){zoomCount=0;setZoom(Math.max(100,zoom*(1-zoomReduction()/100)))}else refreshZoom()}
-function sizePreview(){if(stream&&v.videoWidth&&v.videoHeight){const actual=v.videoWidth/v.videoHeight;if(Number.isFinite(actual)&&actual>=.2&&actual<=5&&actual!==previewAspect){previewAspect=actual;saveSettings()}}if(cropEditing){sizeCropEditor();return}const frame=$('viewfinder'),unit=CSS.supports('height','1dvh')?'dvh':'vh';frame.style.aspectRatio=String(previewAspect);frame.style.maxWidth=`${54*previewAspect}${unit}`;$('meter').style.maxWidth=frame.style.maxWidth}
+function sizePreview(){if(stream&&v.videoWidth&&v.videoHeight){const actual=v.videoWidth/v.videoHeight;if(Number.isFinite(actual)&&actual>=.2&&actual<=5&&actual!==previewAspect){previewAspect=actual;saveSettings()}}if(cropEditing){sizeCropEditor();return}const area=$('cameraArea'),frame=$('viewfinder'),meter=$('meter');const meterHeight=meter.getBoundingClientRect().height+parseFloat(getComputedStyle(meter).marginTop||0);const availableHeight=Math.max(1,area.clientHeight-meterHeight);const width=Math.max(1,Math.min(area.clientWidth,availableHeight*previewAspect));frame.style.aspectRatio=String(previewAspect);frame.style.maxWidth='none';frame.style.width=width+'px';frame.style.height=(width/previewAspect)+'px';meter.style.maxWidth='none';meter.style.width=width+'px';}
+if(window.ResizeObserver)new ResizeObserver(sizePreview).observe($('cameraArea'));
+window.addEventListener('resize',sizePreview);
 v.addEventListener('loadedmetadata',()=>{sizePreview();renderCrop()});v.addEventListener('resize',sizePreview);
 function drawZoomedFrame(ctx,video,width,height,magnification){const sw=video.videoWidth/magnification,sh=video.videoHeight/magnification;ctx.drawImage(video,(video.videoWidth-sw)/2,(video.videoHeight-sh)/2,sw,sh,0,0,width,height)}
 restoreSettings();sizePreview();startingZoom=clamp(Number($('startingZoom').value)||100,100,500);$('startingZoom').value=startingZoom;resetToStartingZoom();
@@ -186,17 +185,8 @@ transfer.addEventListener('close',()=>{prepared=null;transferBusy=false;transfer
 setAction('enable','Enable camera','cameraOff',false);setAction('start','Start auto scan','play',false);refresh();
 window.addEventListener('beforeunload',e=>{saveSettings();if(files.length||pending){e.preventDefault();e.returnValue=''}});
 
-function openExternalLink(kind){
-  stopForNavigation();
-  const url=EXTERNAL_LINKS[kind];
-  if(!url){
-    alert(kind==='kofi'?'Add your Ko-fi URL in app.js to activate this button.':'Add your TCG store URL in app.js to activate this button.');
-    return;
-  }
-  try{const popup=window.open(url,'_blank','noopener,noreferrer');if(!popup)window.location.href=url;}catch{window.location.href=url;}
-}
-$('supportKofi').addEventListener('click',()=>openExternalLink('kofi'));
-$('openStorefront').addEventListener('click',()=>openExternalLink('store'));
+$('supportKofi').addEventListener('click',stopForNavigation);
+$('openStorefront').addEventListener('click',stopForNavigation);
 
 // Settings presentation only: values and persistence still use the original controls.
 function refreshSettingsOverview(){
