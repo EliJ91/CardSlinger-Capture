@@ -8,5 +8,5 @@
   window.addEventListener('beforeinstallprompt', event=>{event.preventDefault();promptEvent=event;install.hidden=false;});
   install.addEventListener('click', async()=>{if(!promptEvent)return; const event=promptEvent;promptEvent=null;install.hidden=true;try{await event.prompt();await event.userChoice;}catch(err){console.warn('Install prompt unavailable',err);}});
   window.addEventListener('appinstalled',()=>{promptEvent=null;installed();});
-  if('serviceWorker' in navigator && window.isSecureContext){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(err=>console.warn('Offline support unavailable',err));}
+  // Local development: no service worker registration, so updates are served directly.
 })();
