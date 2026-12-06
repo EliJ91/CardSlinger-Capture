@@ -20,7 +20,6 @@
  function selectGroup(id){activeGroup=id;for(const g of groupEls){g.hidden=g.id!==id;g.open=g.id===id}for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.group===id));$('openFeedback').hidden=id!=='helpSettings';settings.querySelector('.settings-content').scrollTop=0;}
  function openGroup(id){if(!settings.open)$('openSettings').click();selectGroup(id)}
  for(const [id,name] of groups){const b=layoutButton(name,()=>openGroup(id));bar.append(b);const n=layoutButton(name,()=>selectGroup(id));n.dataset.group=id;nav.append(n)}
- const identification=layoutButton('Identification',()=>$('recognitionOpen').click());bar.append(identification);
  const feedback=layoutButton('Feedback',()=>$('openFeedback').click());feedback.className='desk-feedback';bar.append(feedback);
  function syncStatus(){const el=$('deskStatus');if(el){el.textContent=status.textContent;el.classList.toggle('is-live',!!stream);el.classList.toggle('is-running',running)}}
  new MutationObserver(syncStatus).observe(status,{childList:true,subtree:true,characterData:true,attributes:true});

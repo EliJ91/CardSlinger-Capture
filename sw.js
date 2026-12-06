@@ -1,7 +1,7 @@
-// CardSlinger Capture v1.20.0-local
-const CACHE = 'cardslinger-capture-v1.20.0-local';
+// CardSlinger Capture v1.20.1
+const CACHE = 'cardslinger-capture-v1.20.1';
 const SHELL = new URL('./index.html', self.registration.scope).href;
-const ASSETS = ['./desktop.js?v=1.20.0-local','./app.css?v=1.20.0-local','./app.js?v=1.20.0-local','./recognition.js?v=1.20.0-local','./install.js?v=1.20.0-local','./index.html','./manifest.webmanifest','./favicon.svg','./favicon.ico','./icon-32.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./jerni-tcg-logo.webp'];
+const ASSETS = ['./app.css?v=1.20.1','./app.js?v=1.20.1','./install.js?v=1.20.1','./desktop.js?v=1.20.1','./index.html','./manifest.webmanifest','./favicon.svg','./favicon.ico','./icon-32.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./jerni-tcg-logo.webp'];
 const ASSET_URLS = new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install', event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate', event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('cardslinger-capture-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
