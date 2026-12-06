@@ -146,3 +146,11 @@ body{height:100vh;height:100dvh;min-height:0;padding:max(8px,env(safe-area-inset
 
 /* Center the sensor frame so quarter-turns and zoom share the same crop coordinates. */
 #preview{position:absolute;left:50%;top:50%;transform-origin:center center;max-width:none;max-height:none;}
+
+/* Independent notification cue volumes. */
+#settings .sound-control{display:flex;flex-direction:column;gap:2px}
+#settings .sound-control+.sound-control{padding-top:10px;border-top:1px solid var(--line)}
+#settings .sound-control-row{display:flex;align-items:center;gap:12px}
+#settings .sound-control-row input[type=range]{flex:1;min-width:0;margin:0}
+#settings .sound-control-row button{flex:none;min-height:40px;min-width:66px;padding:6px 12px;font-size:13px}
+#settings .sound-control output{font-variant-numeric:tabular-nums;color:var(--accent)}
