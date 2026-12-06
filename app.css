@@ -143,3 +143,6 @@ body{height:100vh;height:100dvh;min-height:0;padding:max(8px,env(safe-area-inset
 .focus-range-row{display:flex;gap:10px;align-items:center}.focus-range-row input[type=range]{flex:1;min-width:0}.focus-range-row input[type=number]{width:94px;min-height:40px;margin:0;padding:6px 8px;font-variant-numeric:tabular-nums}.focus-range-limits{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:1px}.focus-range-limits span:last-child{text-align:right}#focusRangeInfo{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 
 .sharpness-row{border-top:1px solid var(--line);padding-top:8px}.sharpness-row label{display:flex;justify-content:space-between;align-items:center}.sharpness-row output{color:var(--accent);font-variant-numeric:tabular-nums}.sharpness-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.sharpness-row button{min-height:36px;padding:4px 10px;font-size:12px;flex:none}.focus-editor-controls{min-width:0}
+
+/* Center the sensor frame so quarter-turns and zoom share the same crop coordinates. */
+#preview{position:absolute;left:50%;top:50%;transform-origin:center center;max-width:none;max-height:none;}
